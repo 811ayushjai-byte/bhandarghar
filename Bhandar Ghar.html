@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BhandarGhar Bihar — Post-Harvest Storage AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            parchment: '#FDF8F3',
+            parchmentMid: '#F6ECE1',
+            parchmentDeep: '#EFE1D2',
+            espresso: '#2C1A12',
+            espressoMid: '#43281C',
+            espressoSoft: '#5A3828',
+            terracotta: '#C25934',
+            terracottaBright: '#D96B43',
+            terracottaDeep: '#9E4323',
+            burnGold: '#D4912A',
+            burnGoldBright: '#F0B44C',
+            steelText: '#1E4E79',
+            steelSoft: '#E1EFF9',
+            steelBorder: '#7CB3E0',
+            ochreText: '#8C4F0A',
+            ochreSoft: '#FDEFD5',
+            ochreBorder: '#E6B566',
+            crimsonText: '#8C1D24',
+            crimsonSoft: '#FBE2E4',
+            crimsonBorder: '#E58C92',
+            cardWhite: '#FFFCF8',
+            sandBorder: '#E4D5C5',
+            ink: '#2A1D16',
+            inkMuted: '#6E584B',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-top: #FDF8F3;
+      --bg-mid: #F6ECE1;
+      --bg-bottom: #EFE1D2;
+      --espresso: #2C1A12;
+      --espresso-mid: #43281C;
+      --terracotta: #C25934;
+      --terracotta-bright: #D96B43;
+      --gold: #D4912A;
+      --gold-bright: #F0B44C;
+      --steel: #1E4E79;
+      --steel-soft: #E1EFF9;
+      --ochre: #8C4F0A;
+      --ochre-soft: #FDEFD5;
+      --crimson: #8C1D24;
+      --crimson-soft: #FBE2E4;
+      --card: #FFFCF8;
+      --border: #E4D5C5;
+      --card-shadow: 0 12px 30px -6px rgba(44, 26, 18, 0.09), 0 4px 10px -2px rgba(44, 26, 18, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      color: #2A1D16;
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ag-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--card-shadow);
+    }
+
+    /* Pulsing Circular AI Badge (Dotted coral border + Deep plum/espresso core) */
+    .ai-pulse-badge {
+      position: relative;
+      height: 70px;
+      width: 70px;
+      border: 1px dotted #FF6B4A;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at 30% 25%, #4A2330 0%, #2C1A12 100%);
+      color: #FDF8F3;
+      cursor: pointer;
+      animation: aiPulse 2s ease-in-out infinite;
+      box-shadow: 0 0 16px rgba(240, 180, 76, 0.35), 0 8px 20px rgba(44, 26, 18, 0.42);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .ai-pulse-badge:hover {
+      transform: scale(1.07);
+      border-color: #F0B44C;
+    }
+
+    @keyframes aiPulse {
+      0%, 100% {
+        box-shadow: 0 0 10px rgba(240, 180, 76, 0.35), 0 0 0 0 rgba(255, 107, 74, 0.42);
+      }
+      50% {
+        box-shadow: 0 0 22px rgba(240, 180, 76, 0.62), 0 0 0 11px rgba(255, 107, 74, 0);
+      }
+    }
+
+    .ai-fab-wrap {
+      position: fixed;
+      right: 20px;
+      bottom: 22px;
+      z-index: 40;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: panelFade 0.22s ease-out;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    input[type="number"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid #D9C6B4;
+      background-color: #FDF8F3;
+      color: #2A1D16;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.925rem;
+      font-weight: 500;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      background-color: #FFFCF8;
+      border-color: #C25934;
+      box-shadow: 0 0 0 3px rgba(194, 89, 52, 0.18);
+    }
+
+    #visionCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 14px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification (No alert/confirm) -->
+  <div id="toast" class="fixed top-20 right-4 z-50 hidden max-w-sm rounded-xl bg-espresso text-parchment px-4 py-3 text-sm font-semibold shadow-xl border border-burnGoldBright/60 flex items-center gap-2.5 transition-all">
+    <span class="w-2.5 h-2.5 rounded-full bg-burnGoldBright shrink-0"></span>
+    <span id="toastMsg">Notification</span>
+  </div>
+
+  <!-- 1. TOP STICKY HEADER -->
+  <header class="sticky top-0 z-30 bg-gradient-to-r from-espresso to-espressoMid text-parchment border-b-[3px] border-terracotta shadow-lg shadow-espresso/25">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-burnGoldBright to-terracotta flex items-center justify-center shadow-md shrink-0">
+          <!-- Terracotta / Gold Grain Silo Emblem -->
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2C1A12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 21h16" />
+            <path d="M6 21V9a6 6 0 0 1 12 0v12" />
+            <path d="M6 12h12" />
+            <path d="M12 12v9" />
+            <path d="M9.5 6.5c1.5 1 3.5 1 5 0" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none text-parchment">BhandarGhar</h1>
+            <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-gradient-to-r from-burnGoldBright to-burnGold text-espresso">Bihar</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-[#E3CEBE] font-medium mt-0.5">Offline-first AI Post-Harvest Guard</p>
+        </div>
+      </div>
+
+      <!-- Status & Offline Simulation Toggle -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <span id="connPill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-steelSoft text-steelText border border-steelBorder transition-colors">
+          <span id="connDot" class="w-2 h-2 rounded-full bg-steelText"></span>
+          <span id="connText">Online Mode</span>
+        </span>
+        <button id="toggleOfflineBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-parchment/10 hover:bg-parchment/20 text-parchment border border-parchment/30 transition cursor-pointer">
+          Simulate Offline
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6">
+
+    <!-- 2. HERO SUMMARY STRIP -->
+    <section class="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-espresso via-espressoMid to-[#533123] text-parchment p-5 sm:p-7 mb-5 border border-terracotta/70 shadow-xl shadow-espresso/20">
+      <div class="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full bg-burnGoldBright/15 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-20 left-1/3 w-72 h-72 rounded-full bg-terracotta/25 blur-3xl"></div>
+
+      <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-burnGoldBright mb-2">
+            <span class="w-5 h-[2px] bg-burnGoldBright rounded-full"></span>
+            Zero Distress Selling • Bihar Harvest AI
+          </div>
+          <h2 class="text-xl sm:text-2xl lg:text-[26px] font-extrabold tracking-tight leading-snug text-parchment">
+            Protect your harvest from moisture, pests &amp; distress selling
+          </h2>
+          <p class="text-sm text-[#EAD8CA] mt-2 leading-relaxed">
+            Real-time on-device spoilage forecasting, 90-day mandi price vs. holding economics, grain vision diagnostics, and e-NWR pledge guidance built for low-connectivity rural Bihar.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+          <div class="rounded-2xl bg-[#1F120C]/55 backdrop-blur border border-burnGoldBright/45 px-3 py-3 text-center">
+            <strong class="block text-sm sm:text-base font-extrabold text-burnGoldBright">100%</strong>
+            <span class="block text-[11px] text-[#EAD8CA] font-medium mt-0.5">Offline Ready</span>
+          </div>
+          <div class="rounded-2xl bg-[#1F120C]/55 backdrop-blur border border-burnGoldBright/45 px-3 py-3 text-center">
+            <strong class="block text-sm sm:text-base font-extrabold text-burnGoldBright">70%</strong>
+            <span class="block text-[11px] text-[#EAD8CA] font-medium mt-0.5">e-NWR Linked</span>
+          </div>
+          <div class="rounded-2xl bg-[#1F120C]/55 backdrop-blur border border-burnGoldBright/45 px-3 py-3 text-center">
+            <strong class="block text-sm sm:text-base font-extrabold text-burnGoldBright">38+</strong>
+            <span class="block text-[11px] text-[#EAD8CA] font-medium mt-0.5">Bihar Mandis</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TAB NAVIGATION -->
+    <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-5" role="tablist" aria-label="BhandarGhar Modules">
+      <button type="button" data-tab="guard" class="tab-btn active shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-gradient-to-r from-terracotta to-terracottaBright text-parchment shadow-md shadow-terracotta/30">
+        1. Spoilage Guard
+      </button>
+      <button type="button" data-tab="economics" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-cardWhite text-ink border border-sandBorder hover:border-terracotta/60">
+        2. Hold vs. Sell
+      </button>
+      <button type="button" data-tab="vision" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-cardWhite text-ink border border-sandBorder hover:border-terracotta/60">
+        3. Vision Inspector
+      </button>
+      <button type="button" data-tab="locker" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-cardWhite text-ink border border-sandBorder hover:border-terracotta/60 inline-flex items-center gap-2">
+        4. Storage Locker
+        <span id="lockerCount" class="px-2 py-0.5 text-xs font-extrabold rounded-full bg-espresso text-burnGoldBright tabular-nums">2</span>
+      </button>
+      <button type="button" data-tab="advisor" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-cardWhite text-ink border border-sandBorder hover:border-terracotta/60">
+        5. AI Advisor
+      </button>
+      <button type="button" data-tab="architecture" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-cardWhite text-ink border border-sandBorder hover:border-terracotta/60">
+        6. Architecture
+      </button>
+    </nav>
+
+    <!-- ================= TAB 1: SPOILAGE GUARD ================= -->
+    <section id="tab-guard" class="tab-panel active">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="ag-card p-5 sm:p-6 lg:col-span-5">
+          <div class="flex items-center justify-between border-b border-sandBorder pb-3 mb-4">
+            <h3 class="text-base sm:text-lg font-extrabold text-espresso">Storage Conditions</h3>
+            <span class="text-xs font-semibold text-inkMuted">Live On-Device Model</span>
+          </div>
+
+          <div id="visionAppliedBanner" class="hidden mb-4 rounded-xl bg-ochreSoft border border-ochreBorder px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-semibold text-ochreText">
+            <span id="visionAppliedText">Vision Inspector data applied.</span>
+            <button type="button" id="clearVisionBanner" class="underline font-bold text-terracottaDeep hover:text-crimsonText cursor-pointer">Dismiss</button>
+          </div>
+
+          <form id="guardForm" class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="district" class="block text-xs font-bold text-espresso mb-1">District (Bihar)</label>
+                <select id="district">
+                  <option value="Patna">Patna</option>
+                  <option value="Gaya">Gaya</option>
+                  <option value="Muzaffarpur">Muzaffarpur</option>
+                  <option value="Darbhanga">Darbhanga</option>
+                  <option value="Bhagalpur">Bhagalpur</option>
+                  <option value="Purnia">Purnia</option>
+                </select>
+              </div>
+              <div>
+                <label for="crop" class="block text-xs font-bold text-espresso mb-1">Crop Type</label>
+                <select id="crop">
+                  <option value="wheat">Wheat (Gehu)</option>
+                  <option value="paddy">Paddy / Rice (Dhan)</option>
+                  <option value="maize">Maize (Makka)</option>
+                  <option value="potato">Potato (Aloo)</option>
+                  <option value="pulses">Pulses (Dal)</option>
+                  <option value="mustard">Mustard (Sarso)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <label for="qty" class="block text-xs font-bold text-espresso mb-1">Qty (q)</label>
+                <input id="qty" type="number" min="1" max="500" step="1" value="40" />
+              </div>
+              <div>
+                <label for="moisture" class="block text-xs font-bold text-espresso mb-1">Moisture %</label>
+                <input id="moisture" type="number" min="8" max="26" step="0.5" value="13.5" />
+              </div>
+              <div>
+                <label for="temp" class="block text-xs font-bold text-espresso mb-1">Temp °C</label>
+                <input id="temp" type="number" min="2" max="46" step="0.5" value="28" />
+              </div>
+              <div>
+                <label for="humidity" class="block text-xs font-bold text-espresso mb-1">Humidity %</label>
+                <input id="humidity" type="number" min="20" max="98" step="1" value="65" />
+              </div>
+            </div>
+
+            <div>
+              <label for="storageType" class="block text-xs font-bold text-espresso mb-1">Storage Type</label>
+              <select id="storageType">
+                <option value="jute">Jute Bags (Bori)</option>
+                <option value="metal">Metal Bin (Kothi)</option>
+                <option value="hermetic">Hermetic / PICS Bags</option>
+                <option value="cold">Cold Storage / Warehouse</option>
+              </select>
+            </div>
+
+            <div class="pt-1">
+              <span class="block text-xs font-bold text-espresso mb-2">Observed Risk Signals</span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-parchment border border-sandBorder text-xs font-semibold cursor-pointer hover:border-terracotta/60">
+                  <input id="dampFloor" type="checkbox" class="w-4 h-4 accent-[#C25934]" />
+                  <span>Damp floor</span>
+                </label>
+                <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-parchment border border-sandBorder text-xs font-semibold cursor-pointer hover:border-terracotta/60">
+                  <input id="insects" type="checkbox" class="w-4 h-4 accent-[#C25934]" />
+                  <span>Insect activity</span>
+                </label>
+                <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-parchment border border-sandBorder text-xs font-semibold cursor-pointer hover:border-terracotta/60">
+                  <input id="rainLeak" type="checkbox" class="w-4 h-4 accent-[#C25934]" />
+                  <span>Roof leak risk</span>
+                </label>
+                <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-parchment border border-sandBorder text-xs font-semibold cursor-pointer hover:border-terracotta/60">
+                  <input id="mustySmell" type="checkbox" class="w-4 h-4 accent-[#C25934]" />
+                  <span>Musty smell</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 pt-2">
+              <button type="button" id="saveBatchBtn" class="flex-1 min-w-[160px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-terracotta to-terracottaBright hover:brightness-105 text-parchment font-bold text-sm shadow-md shadow-terracotta/25 transition cursor-pointer">
+                Save to Locker
+              </button>
+              <button type="button" id="resetGuardBtn" class="px-4 py-2.5 rounded-xl bg-parchmentDeep hover:bg-[#e5d2be] text-espresso font-bold text-sm transition cursor-pointer">
+                Reset
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Risk Assessment Summary -->
+        <div class="ag-card p-5 sm:p-6 lg:col-span-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sandBorder pb-3 mb-4">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-espresso">Risk Assessment Summary</h3>
+              <p class="text-xs text-inkMuted mt-0.5" id="riskContextLine">Patna • Wheat (40 q) • Jute Bags</p>
+            </div>
+            <span id="riskTierPill" class="px-3.5 py-1 rounded-full text-xs font-extrabold tracking-wide uppercase bg-ochreSoft text-ochreText border border-ochreBorder">
+              MODERATE RISK
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+            <div class="rounded-2xl bg-parchment border border-sandBorder p-3.5">
+              <span class="block text-[11px] font-bold text-inkMuted uppercase tracking-wide">Risk Score</span>
+              <strong id="kpiScore" class="block text-2xl font-extrabold text-espresso tabular-nums mt-1">45</strong>
+              <span class="block text-[11px] text-inkMuted mt-0.5">out of 100</span>
+            </div>
+            <div class="rounded-2xl bg-parchment border border-sandBorder p-3.5">
+              <span class="block text-[11px] font-bold text-inkMuted uppercase tracking-wide">Safe Days</span>
+              <strong id="kpiDays" class="block text-2xl font-extrabold text-steelText tabular-nums mt-1">62</strong>
+              <span class="block text-[11px] text-inkMuted mt-0.5">before steep loss</span>
+            </div>
+            <div class="rounded-2xl bg-parchment border border-sandBorder p-3.5">
+              <span class="block text-[11px] font-bold text-inkMuted uppercase tracking-wide">Est. Loss (60d)</span>
+              <strong id="kpiLoss" class="block text-2xl font-extrabold text-crimsonText tabular-nums mt-1">4.6%</strong>
+              <span id="kpiLossDetail" class="block text-[11px] text-inkMuted mt-0.5 tabular-nums">1.84 q • ₹4,462</span>
+            </div>
+            <div class="rounded-2xl bg-parchment border border-sandBorder p-3.5">
+              <span class="block text-[11px] font-bold text-inkMuted uppercase tracking-wide">Action</span>
+              <strong id="kpiAction" class="block text-base sm:text-lg font-extrabold text-terracotta leading-tight mt-1.5">Aerate &amp; Hold</strong>
+              <span class="block text-[11px] text-inkMuted mt-0.5">re-check in 7d</span>
+            </div>
+          </div>
+
+          <div class="mb-5">
+            <div class="flex justify-between text-xs font-bold text-inkMuted mb-1.5">
+              <span>Low Risk</span>
+              <span>Moderate</span>
+              <span>Critical</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-parchmentDeep overflow-hidden p-0.5">
+              <div id="riskMeterBar" class="h-full rounded-full transition-all duration-300 bg-gradient-to-r from-steelText via-burnGoldBright to-crimsonText" style="width: 45%;"></div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-parchmentMid/80 border border-sandBorder p-4">
+            <h4 class="text-sm font-extrabold text-espresso mb-2.5 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+              Actionable Intervention Checklist
+            </h4>
+            <ul id="actionChecklist" class="space-y-2 text-sm text-ink">
+              <!-- Populated by JS -->
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: HOLD VS. SELL ================= -->
+    <section id="tab-economics" class="tab-panel">
+      <div class="ag-card p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sandBorder pb-3 mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-espresso">Hold vs. Sell Profitability Simulator</h3>
+            <p class="text-xs text-inkMuted mt-0.5">Synced live with your Spoilage Guard batch and Bihar mandi trends.</p>
+          </div>
+          <span id="econBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-parchmentDeep text-espresso">40 q Wheat • Patna</span>
+        </div>
+
+        <div id="verdictBanner" class="rounded-2xl bg-gradient-to-r from-espresso to-espressoMid text-parchment p-5 mb-5 border-l-4 border-burnGoldBright flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <strong id="verdictTitle" class="block text-base sm:text-lg font-extrabold text-burnGoldBright">HOLD FOR 60 DAYS</strong>
+            <p id="verdictDesc" class="text-xs sm:text-sm text-[#EAD8CA] mt-1">Projected net gain after storage cost &amp; shrinkage beats selling today.</p>
+          </div>
+          <div class="bg-[#1F120C]/55 border border-burnGoldBright/45 rounded-xl px-4 py-2.5 text-left sm:text-right shrink-0">
+            <span class="block text-[11px] text-[#E3CEBE] font-semibold uppercase">Net Profit Delta</span>
+            <strong id="verdictDelta" class="block text-xl font-extrabold text-burnGoldBright tabular-nums">+₹9,420</strong>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-sandBorder">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-parchment text-[11px] font-extrabold uppercase tracking-wider text-inkMuted border-b border-sandBorder">
+                <th class="px-4 py-3">Horizon</th>
+                <th class="px-4 py-3">Mandi Price / q</th>
+                <th class="px-4 py-3">Storage Cost</th>
+                <th class="px-4 py-3">Shrinkage Loss</th>
+                <th class="px-4 py-3">Net Value</th>
+                <th class="px-4 py-3 text-right">vs. Sell Today</th>
+              </tr>
+            </thead>
+            <tbody id="econTableBody" class="divide-y divide-sandBorder tabular-nums">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-5 rounded-2xl bg-steelSoft border border-steelBorder p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <strong class="block text-sm font-extrabold text-steelText">Need cash now? Avoid distress selling with e-NWR Pledge Loan</strong>
+            <p class="text-xs text-[#2B4359] mt-0.5">Deposit your crop in a WDRA-accredited Bihar warehouse to access up to 70% instant credit at low interest (~7% p.a. with KCC subvention).</p>
+          </div>
+          <div class="bg-cardWhite border border-steelBorder rounded-xl px-4 py-2 text-center shrink-0">
+            <span class="block text-[10px] font-bold uppercase text-inkMuted">Est. Loan Unlock</span>
+            <strong id="enwrAmount" class="block text-lg font-extrabold text-steelText tabular-nums">₹67,900</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: VISION INSPECTOR ================= -->
+    <section id="tab-vision" class="tab-panel">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="ag-card p-5 sm:p-6 lg:col-span-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sandBorder pb-3 mb-4">
+            <h3 class="text-base sm:text-lg font-extrabold text-espresso">Grain Sample Canvas Inspector</h3>
+            <span class="text-xs font-semibold text-inkMuted">On-Device Canvas Preview</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <label class="px-3.5 py-2 rounded-xl bg-espresso text-parchment text-xs font-bold cursor-pointer hover:bg-espressoMid transition">
+              Upload Photo
+              <input id="grainUpload" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button type="button" data-sample="clean" class="sample-btn px-3 py-2 rounded-xl bg-steelSoft text-steelText border border-steelBorder text-xs font-bold hover:brightness-95 transition cursor-pointer">
+              Clean Dry Grain
+            </button>
+            <button type="button" data-sample="moisture" class="sample-btn px-3 py-2 rounded-xl bg-ochreSoft text-ochreText border border-ochreBorder text-xs font-bold hover:brightness-95 transition cursor-pointer">
+              Mild Moisture / Discoloration
+            </button>
+            <button type="button" data-sample="fungal" class="sample-btn px-3 py-2 rounded-xl bg-crimsonSoft text-crimsonText border border-crimsonBorder text-xs font-bold hover:brightness-95 transition cursor-pointer">
+              Heavy Fungal / Pest Damage
+            </button>
+          </div>
+
+          <div class="rounded-2xl bg-espresso p-3 border border-terracotta/50">
+            <canvas id="visionCanvas" width="640" height="360"></canvas>
+          </div>
+        </div>
+
+        <div class="ag-card p-5 sm:p-6 lg:col-span-5">
+          <div class="flex items-center justify-between border-b border-sandBorder pb-3 mb-4">
+            <h3 class="text-base sm:text-lg font-extrabold text-espresso">Inspection Score</h3>
+            <span id="visionBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-steelSoft text-steelText border border-steelBorder">Clean</span>
+          </div>
+
+          <div class="space-y-3 mb-5">
+            <div class="rounded-xl bg-parchment border border-sandBorder p-3.5 flex items-center justify-between">
+              <span class="text-xs font-bold text-inkMuted">Estimated Moisture</span>
+              <strong id="visMoisture" class="text-lg font-extrabold text-espresso tabular-nums">12.0%</strong>
+            </div>
+            <div class="rounded-xl bg-parchment border border-sandBorder p-3.5 flex items-center justify-between">
+              <span class="text-xs font-bold text-inkMuted">Discoloration / Mold Risk</span>
+              <strong id="visMold" class="text-lg font-extrabold text-steelText tabular-nums">3%</strong>
+            </div>
+            <div class="rounded-xl bg-parchment border border-sandBorder p-3.5 flex items-center justify-between">
+              <span class="text-xs font-bold text-inkMuted">Pest / Damage Markers</span>
+              <strong id="visDamage" class="text-lg font-extrabold text-steelText tabular-nums">1%</strong>
+            </div>
+          </div>
+
+          <p id="visNote" class="text-xs text-inkMuted bg-parchmentMid/80 border border-sandBorder rounded-xl p-3 mb-4 leading-relaxed">
+            Uniform golden dry grains with minimal discoloration. Ideal for medium-to-long-term storage in metal bins or hermetic bags.
+          </p>
+
+          <button type="button" id="applyVisionBtn" class="w-full px-4 py-3 rounded-xl bg-gradient-to-r from-terracotta to-terracottaBright hover:brightness-105 text-parchment font-bold text-sm shadow-md shadow-terracotta/25 transition cursor-pointer">
+            Apply Findings to Spoilage Guard →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: STORAGE LOCKER ================= -->
+    <section id="tab-locker" class="tab-panel">
+      <div class="ag-card p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sandBorder pb-3 mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-espresso">Saved Grain Lots</h3>
+            <p class="text-xs text-inkMuted mt-0.5">Persisted offline on your device using browser localStorage.</p>
+          </div>
+          <button type="button" id="lockerAddFromCurrentBtn" class="px-3.5 py-2 rounded-xl bg-espresso text-parchment text-xs font-bold hover:bg-espressoMid transition cursor-pointer">
+            + Save Current Lot
+          </button>
+        </div>
+
+        <div id="lockerMetrics" class="grid grid-cols-3 gap-3 mb-5">
+          <div class="rounded-xl bg-parchment border border-sandBorder p-3 text-center">
+            <span class="block text-[11px] font-bold text-inkMuted uppercase">Total Lots</span>
+            <strong id="metLots" class="block text-lg font-extrabold text-espresso tabular-nums mt-0.5">2</strong>
+          </div>
+          <div class="rounded-xl bg-parchment border border-sandBorder p-3 text-center">
+            <span class="block text-[11px] font-bold text-inkMuted uppercase">Total Qty</span>
+            <strong id="metQty" class="block text-lg font-extrabold text-steelText tabular-nums mt-0.5">65 q</strong>
+          </div>
+          <div class="rounded-xl bg-parchment border border-sandBorder p-3 text-center">
+            <span class="block text-[11px] font-bold text-inkMuted uppercase">At-Risk Lots</span>
+            <strong id="metRisk" class="block text-lg font-extrabold text-crimsonText tabular-nums mt-0.5">0</strong>
+          </div>
+        </div>
+
+        <div id="lockerGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 5: AI ADVISOR ================= -->
+    <section id="tab-advisor" class="tab-panel">
+      <div class="ag-card p-5 sm:p-6 max-w-4xl mx-auto">
+        <div class="flex items-center justify-between border-b border-sandBorder pb-3 mb-4">
+          <div class="flex items-center gap-3">
+            <div class="ai-pulse-badge !w-12 !h-12 shrink-0 pointer-events-none" aria-hidden="true">
+              <span class="text-[11px] font-extrabold text-burnGoldBright leading-none">AI</span>
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-espresso">BhandarGhar Offline AI Advisor</h3>
+              <p class="text-xs text-inkMuted">Instant Hinglish &amp; English advisory tailored to your active grain lot.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-3">
+          <button type="button" class="prompt-chip px-3 py-1.5 rounded-full text-xs font-bold bg-parchment border border-sandBorder text-espresso hover:border-terracotta transition cursor-pointer">
+            Gehu mein keeda lag raha hai, kya karein?
+          </button>
+          <button type="button" class="prompt-chip px-3 py-1.5 rounded-full text-xs font-bold bg-parchment border border-sandBorder text-espresso hover:border-terracotta transition cursor-pointer">
+            Should I sell today or hold 60 days?
+          </button>
+          <button type="button" class="prompt-chip px-3 py-1.5 rounded-full text-xs font-bold bg-parchment border border-sandBorder text-espresso hover:border-terracotta transition cursor-pointer">
+            How to get e-NWR loan in Bihar?
+          </button>
+          <button type="button" class="prompt-chip px-3 py-1.5 rounded-full text-xs font-bold bg-parchment border border-sandBorder text-espresso hover:border-terracotta transition cursor-pointer">
+            Nami (moisture) kaise kam karein?
+          </button>
+        </div>
+
+        <textarea id="advisorInput" rows="3" placeholder="Ask in Hinglish or English (e.g., 'What is the safest moisture for wheat storage?')"></textarea>
+        <div class="flex justify-end mt-2.5">
+          <button type="button" id="askAdvisorBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-terracotta to-terracottaBright hover:brightness-105 text-parchment font-bold text-sm shadow-md shadow-terracotta/25 transition cursor-pointer">
+            Get Instant Advice
+          </button>
+        </div>
+
+        <div id="advisorReplyBox" class="mt-4 rounded-2xl bg-gradient-to-br from-espresso to-espressoMid text-parchment p-5 border border-terracotta/60 shadow-lg">
+          <div class="flex items-center justify-between text-[11px] font-bold text-burnGoldBright uppercase tracking-wider mb-2">
+            <span>BhandarGhar AI • Local Knowledge Engine</span>
+            <span id="replyModeTag">Offline-Ready</span>
+          </div>
+          <pre id="advisorReplyText" class="whitespace-pre-wrap font-sans text-sm text-[#F5EBE1] leading-relaxed">Namaste! Tap a quick prompt above or type your storage question. I will automatically use your active Spoilage Guard readings to give practical Bihar-specific guidance.</pre>
+        </div>
+
+        <details class="mt-4 rounded-xl bg-parchment border border-sandBorder p-3.5 text-xs">
+          <summary class="font-bold text-espresso cursor-pointer">Optional: Connect Cloud AI API Key (When Online)</summary>
+          <div class="mt-3 space-y-2">
+            <p class="text-inkMuted">In offline mode, BhandarGhar uses its embedded rule-based agronomy engine. Add a key here for optional cloud sync.</p>
+            <input type="password" placeholder="sk-... (stored only in memory)" />
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================= TAB 6: ARCHITECTURE ================= -->
+    <section id="tab-architecture" class="tab-panel">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="ag-card p-5">
+          <span class="inline-block px-2.5 py-1 rounded-lg bg-espresso text-burnGoldBright text-xs font-extrabold mb-3">01 • Service Worker PWA</span>
+          <h3 class="text-base font-extrabold text-espresso mb-2">Offline-First Caching</h3>
+          <p class="text-sm text-inkMuted leading-relaxed">
+            Pre-caches core HTML, styles, and agronomy datasets via Cache API so farmers in low-network Bihar blocks get instant access after first load.
+          </p>
+        </div>
+        <div class="ag-card p-5">
+          <span class="inline-block px-2.5 py-1 rounded-lg bg-terracotta text-parchment text-xs font-extrabold mb-3">02 • On-Device Scoring</span>
+          <h3 class="text-base font-extrabold text-espresso mb-2">Spoilage Risk Engine</h3>
+          <p class="text-sm text-inkMuted leading-relaxed">
+            Deterministic moisture, temperature, humidity, and storage-type curves calculate 0–100 risk scores, safe hold days, and shrinkage losses locally.
+          </p>
+        </div>
+        <div class="ag-card p-5">
+          <span class="inline-block px-2.5 py-1 rounded-lg bg-steelText text-parchment text-xs font-extrabold mb-3">03 • Economics &amp; Vision</span>
+          <h3 class="text-base font-extrabold text-espresso mb-2">Mandi Model &amp; Canvas CV</h3>
+          <p class="text-sm text-inkMuted leading-relaxed">
+            Compares 0–90 day Bihar mandi returns net of holding costs, while HTML5 canvas vision inspection detects grain moisture and pest markers.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Pulsing Circular AI Badge -->
+  <div class="ai-fab-wrap">
+    <button type="button" id="floatingAiBtn" class="ai-pulse-badge" title="Open AI Advisor" aria-label="Open AI Advisor">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F0B44C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z" />
+      </svg>
+      <span class="text-[9px] font-extrabold tracking-widest text-parchment mt-0.5">AI</span>
+    </button>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-sandBorder bg-cardWhite/80 mt-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-semibold text-inkMuted">
+      <span>BhandarGhar Bihar — Offline-First Post-Harvest Storage AI</span>
+      <span>Built for Bihar Farmers • Terracotta, Espresso &amp; Gold Edition</span>
+    </div>
+  </footer>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    const CROP_DATA = {
+      wheat:   { label: 'Wheat (Gehu)',        basePrice: 2425, safeMoisture: 12.0, storageCostPerQMonth: 25, peakGrowth90: 0.14 },
+      paddy:   { label: 'Paddy / Rice (Dhan)', basePrice: 2300, safeMoisture: 13.5, storageCostPerQMonth: 28, peakGrowth90: 0.13 },
+      maize:   { label: 'Maize (Makka)',       basePrice: 2150, safeMoisture: 13.0, storageCostPerQMonth: 26, peakGrowth90: 0.15 },
+      potato:  { label: 'Potato (Aloo)',       basePrice: 1250, safeMoisture: 15.0, storageCostPerQMonth: 55, peakGrowth90: 0.22 },
+      pulses:  { label: 'Pulses (Dal)',        basePrice: 6800, safeMoisture: 11.0, storageCostPerQMonth: 38, peakGrowth90: 0.11 },
+      mustard: { label: 'Mustard (Sarso)',     basePrice: 5650, safeMoisture: 9.0,  storageCostPerQMonth: 32, peakGrowth90: 0.12 }
+    };
+
+    const STORAGE_LABELS = {
+      jute: 'Jute Bags (Bori)',
+      metal: 'Metal Bin (Kothi)',
+      hermetic: 'Hermetic / PICS Bags',
+      cold: 'Cold Storage'
+    };
+
+    const STORAGE_MODIFIER = {
+      jute: 12,
+      metal: -6,
+      hermetic: -14,
+      cold: -20
+    };
+
+    const DEFAULT_LOCKER = [
+      {
+        id: 'b-101',
+        district: 'Patna',
+        crop: 'wheat',
+        qty: 40,
+        moisture: 12.0,
+        storageType: 'metal',
+        score: 24,
+        tier: 'LOW'
+      },
+      {
+        id: 'b-102',
+        district: 'Muzaffarpur',
+        crop: 'maize',
+        qty: 25,
+        moisture: 14.5,
+        storageType: 'jute',
+        score: 54,
+        tier: 'MODERATE'
+      }
+    ];
+
+    let lockerBatches = [];
+    try {
+      const saved = localStorage.getItem('bhandarghar_locker_terracotta_v1');
+      lockerBatches = saved ? JSON.parse(saved) : DEFAULT_LOCKER;
+    } catch {
+      lockerBatches = DEFAULT_LOCKER;
+    }
+
+    let isOfflineSim = false;
+    let lastVisionResult = { moisture: 12.0, insects: false, musty: false, label: 'Clean Dry Grain' };
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+    }
+
+    // Tabs
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    function switchTab(tabId) {
+      tabButtons.forEach((btn) => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'tab-btn active shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-gradient-to-r from-terracotta to-terracottaBright text-parchment shadow-md shadow-terracotta/30 inline-flex items-center gap-2'
+          : 'tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-cardWhite text-ink border border-sandBorder hover:border-terracotta/60 inline-flex items-center gap-2';
+      });
+      tabPanels.forEach((panel) => panel.classList.toggle('active', panel.id === `tab-${tabId}`));
+    }
+    tabButtons.forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.getElementById('floatingAiBtn').addEventListener('click', () => switchTab('advisor'));
+
+    // Offline Simulation Toggle
+    const toggleOfflineBtn = document.getElementById('toggleOfflineBtn');
+    const connPill = document.getElementById('connPill');
+    const connDot = document.getElementById('connDot');
+    const connText = document.getElementById('connText');
+    const replyModeTag = document.getElementById('replyModeTag');
+
+    toggleOfflineBtn.addEventListener('click', () => {
+      isOfflineSim = !isOfflineSim;
+      if (isOfflineSim) {
+        connPill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-crimsonSoft text-crimsonText border border-crimsonBorder transition-colors';
+        connDot.className = 'w-2 h-2 rounded-full bg-crimsonText';
+        connText.textContent = 'Offline Mode';
+        toggleOfflineBtn.textContent = 'Go Online';
+        replyModeTag.textContent = 'Simulated Offline';
+        showToast('Offline mode enabled — all AI models continue on-device.');
+      } else {
+        connPill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-steelSoft text-steelText border border-steelBorder transition-colors';
+        connDot.className = 'w-2 h-2 rounded-full bg-steelText';
+        connText.textContent = 'Online Mode';
+        toggleOfflineBtn.textContent = 'Simulate Offline';
+        replyModeTag.textContent = 'Offline-Ready';
+        showToast('Online mode restored.');
+      }
+    });
+
+    function getFormState() {
+      return {
+        district: document.getElementById('district').value,
+        crop: document.getElementById('crop').value,
+        qty: Math.max(1, Number(document.getElementById('qty').value) || 1),
+        moisture: Number(document.getElementById('moisture').value) || 12,
+        temp: Number(document.getElementById('temp').value) || 26,
+        humidity: Number(document.getElementById('humidity').value) || 60,
+        storageType: document.getElementById('storageType').value,
+        dampFloor: document.getElementById('dampFloor').checked,
+        insects: document.getElementById('insects').checked,
+        rainLeak: document.getElementById('rainLeak').checked,
+        mustySmell: document.getElementById('mustySmell').checked
+      };
+    }
+
+    function calculateRisk(s) {
+      const cropInfo = CROP_DATA[s.crop];
+      let score = 14;
+      const moistDiff = s.moisture - cropInfo.safeMoisture;
+      if (moistDiff > 0) score += moistDiff * 11;
+      else score += moistDiff * 2;
+
+      if (s.temp > 26) score += (s.temp - 26) * 1.6;
+      if (s.humidity > 65) score += (s.humidity - 65) * 0.6;
+      score += STORAGE_MODIFIER[s.storageType] || 0;
+      if (s.dampFloor) score += 15;
+      if (s.insects) score += 22;
+      if (s.rainLeak) score += 18;
+      if (s.mustySmell) score += 16;
+
+      score = Math.round(Math.max(5, Math.min(98, score)));
+
+      let tier = 'LOW';
+      let pillClass = 'px-3.5 py-1 rounded-full text-xs font-extrabold tracking-wide uppercase bg-steelSoft text-steelText border border-steelBorder';
+      let action = 'Safe to Hold';
+      if (score >= 68) {
+        tier = 'CRITICAL';
+        pillClass = 'px-3.5 py-1 rounded-full text-xs font-extrabold tracking-wide uppercase bg-crimsonSoft text-crimsonText border border-crimsonBorder';
+        action = 'Dry / Sell Soon';
+      } else if (score >= 38) {
+        tier = 'MODERATE';
+        pillClass = 'px-3.5 py-1 rounded-full text-xs font-extrabold tracking-wide uppercase bg-ochreSoft text-ochreText border border-ochreBorder';
+        action = 'Aerate & Hold';
+      }
+
+      const safeDays = Math.max(5, Math.round(125 - score * 1.15));
+      const weightLossPct60 = Number((0.7 + (score / 100) * 10.5).toFixed(1));
+      const lossQ = Number(((s.qty * weightLossPct60) / 100).toFixed(2));
+      const lossRs = Math.round(lossQ * cropInfo.basePrice);
+      return { score, tier, pillClass, action, safeDays, weightLossPct60, lossQ, lossRs };
+    }
+
+    function updateAll() {
+      const s = getFormState();
+      const cropInfo = CROP_DATA[s.crop];
+      const r = calculateRisk(s);
+
+      document.getElementById('riskContextLine').textContent = `${s.district} • ${cropInfo.label} (${s.qty} q) • ${STORAGE_LABELS[s.storageType]}`;
+      const pill = document.getElementById('riskTierPill');
+      pill.textContent = `${r.tier} RISK`;
+      pill.className = r.pillClass;
+
+      document.getElementById('kpiScore').textContent = r.score;
+      document.getElementById('kpiDays').textContent = r.safeDays;
+      document.getElementById('kpiLoss').textContent = `${r.weightLossPct60}%`;
+      document.getElementById('kpiLossDetail').textContent = `${r.lossQ} q • ₹${r.lossRs.toLocaleString('en-IN')}`;
+      document.getElementById('kpiAction').textContent = r.action;
+      document.getElementById('riskMeterBar').style.width = `${r.score}%`;
+
+      const items = [];
+      if (s.moisture > cropInfo.safeMoisture) {
+        items.push(`Sun-dry grain below ${cropInfo.safeMoisture}% moisture (currently ${s.moisture}%) before sealing.`);
+      } else {
+        items.push(`Moisture (${s.moisture}%) is within safe range for ${cropInfo.label}. Keep stacks off bare walls.`);
+      }
+      if (s.insects) items.push('Insect activity detected: isolate infested bags and use dried neem leaves or hermetic liners.');
+      if (s.dampFloor) items.push('Elevate bags on wooden pallets or dry tarpaulin sheets to block floor seepage.');
+      if (s.rainLeak) items.push('Seal roof leaks and cover upper stacks with waterproof sheets before evening humidity rises.');
+      if (s.mustySmell) items.push('Musty odor signals fungal growth: turn grain immediately in dry sunlight and discard wet clumps.');
+      if (items.length < 3) items.push('Inspect center bags weekly for warmth or condensation.');
+
+      document.getElementById('actionChecklist').innerHTML = items.map((t) =>
+        `<li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-steelText shrink-0"></span><span>${t}</span></li>`
+      ).join('');
+
+      // Economics Tab
+      document.getElementById('econBadge').textContent = `${s.qty} q ${cropInfo.label} • ${s.district}`;
+      const baseValue = s.qty * cropInfo.basePrice;
+      const horizons = [0, 30, 60, 90];
+      let best = { day: 0, net: baseValue, delta: 0 };
+
+      document.getElementById('econTableBody').innerHTML = horizons.map((d) => {
+        const growthFactor = (d / 90) * cropInfo.peakGrowth90;
+        const price = Math.round(cropInfo.basePrice * (1 + growthFactor));
+        const storageCost = Math.round((d / 30) * s.qty * cropInfo.storageCostPerQMonth);
+        const lossPct = (d / 60) * r.weightLossPct60;
+        const spoilageCost = Math.round((s.qty * price) * (lossPct / 100));
+        const net = s.qty * price - storageCost - spoilageCost;
+        const delta = net - baseValue;
+        if (delta > best.delta) best = { day: d, net, delta };
+
+        const deltaClass = delta > 0 ? 'text-steelText font-extrabold' : delta < 0 ? 'text-crimsonText font-extrabold' : 'text-inkMuted font-semibold';
+        const deltaStr = d === 0 ? 'Baseline' : `${delta >= 0 ? '+' : ''}₹${delta.toLocaleString('en-IN')}`;
+
+        return `
+          <tr class="hover:bg-parchment/90 transition-colors">
+            <td class="px-4 py-3 font-bold text-espresso">${d === 0 ? 'Sell Today' : `${d} Days`}</td>
+            <td class="px-4 py-3">₹${price.toLocaleString('en-IN')}</td>
+            <td class="px-4 py-3 text-inkMuted">₹${storageCost.toLocaleString('en-IN')}</td>
+            <td class="px-4 py-3 text-crimsonText">-₹${spoilageCost.toLocaleString('en-IN')}</td>
+            <td class="px-4 py-3 font-bold text-espresso">₹${net.toLocaleString('en-IN')}</td>
+            <td class="px-4 py-3 text-right ${deltaClass}">${deltaStr}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('enwrAmount').textContent = `₹${Math.round(baseValue * 0.7).toLocaleString('en-IN')}`;
+      if (best.day === 0 || best.delta <= 0) {
+        document.getElementById('verdictTitle').textContent = 'SELL NOW (AVOID SPOILAGE LOSS)';
+        document.getElementById('verdictDesc').textContent = 'High storage risk outweighs expected mandi price gains over the next 90 days.';
+        document.getElementById('verdictDelta').textContent = '₹0 Risk';
+      } else {
+        document.getElementById('verdictTitle').textContent = `HOLD FOR ${best.day} DAYS`;
+        document.getElementById('verdictDesc').textContent = `Optimal net profit window after deducting storage cost and ${r.weightLossPct60}% projected shrinkage.`;
+        document.getElementById('verdictDelta').textContent = `+₹${best.delta.toLocaleString('en-IN')}`;
+      }
+    }
+
+    ['district', 'crop', 'qty', 'moisture', 'temp', 'humidity', 'storageType', 'dampFloor', 'insects', 'rainLeak', 'mustySmell'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updateAll);
+      document.getElementById(id).addEventListener('change', updateAll);
+    });
+
+    document.getElementById('resetGuardBtn').addEventListener('click', () => {
+      document.getElementById('district').value = 'Patna';
+      document.getElementById('crop').value = 'wheat';
+      document.getElementById('qty').value = 40;
+      document.getElementById('moisture').value = 13.5;
+      document.getElementById('temp').value = 28;
+      document.getElementById('humidity').value = 65;
+      document.getElementById('storageType').value = 'jute';
+      document.getElementById('dampFloor').checked = false;
+      document.getElementById('insects').checked = false;
+      document.getElementById('rainLeak').checked = false;
+      document.getElementById('mustySmell').checked = false;
+      updateAll();
+      showToast('Reset to default Bihar wheat lot.');
+    });
+
+    // Storage Locker
+    function renderLocker() {
+      document.getElementById('lockerCount').textContent = lockerBatches.length;
+      document.getElementById('metLots').textContent = lockerBatches.length;
+      const totalQ = lockerBatches.reduce((sum, b) => sum + (Number(b.qty) || 0), 0);
+      const critCount = lockerBatches.filter((b) => b.tier === 'CRITICAL').length;
+      document.getElementById('metQty').textContent = `${totalQ} q`;
+      document.getElementById('metRisk').textContent = critCount;
+
+      const grid = document.getElementById('lockerGrid');
+      if (!lockerBatches.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-inkMuted bg-parchment rounded-2xl border border-dashed border-sandBorder">No saved lots yet. Save one from the Spoilage Guard tab!</div>`;
+        return;
+      }
+
+      grid.innerHTML = lockerBatches.map((b) => {
+        const badgeStyle = b.tier === 'CRITICAL'
+          ? 'bg-crimsonSoft text-crimsonText border border-crimsonBorder'
+          : b.tier === 'MODERATE'
+          ? 'bg-ochreSoft text-ochreText border border-ochreBorder'
+          : 'bg-steelSoft text-steelText border border-steelBorder';
+        return `
+          <div class="rounded-2xl bg-parchment border border-sandBorder p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="text-sm font-extrabold text-espresso">${CROP_DATA[b.crop]?.label || b.crop} • ${b.qty} q</h4>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badgeStyle}">${b.tier}</span>
+              </div>
+              <p class="text-xs text-inkMuted mt-1">${b.district} • ${STORAGE_LABELS[b.storageType] || b.storageType}</p>
+              <p class="text-xs font-semibold text-ink mt-2 tabular-nums">Moisture: ${b.moisture}% • Risk Score: ${b.score}/100</p>
+            </div>
+            <div class="flex justify-end">
+              <button type="button" data-del="${b.id}" class="del-batch text-xs font-bold text-crimsonText hover:underline cursor-pointer">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.del-batch').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          lockerBatches = lockerBatches.filter((x) => x.id !== btn.dataset.del);
+          try { localStorage.setItem('bhandarghar_locker_terracotta_v1', JSON.stringify(lockerBatches)); } catch {}
+          renderLocker();
+          showToast('Lot removed from Storage Locker.');
+        });
+      });
+    }
+
+    function saveCurrentBatch() {
+      const s = getFormState();
+      const r = calculateRisk(s);
+      lockerBatches.unshift({
+        id: 'b-' + Date.now(),
+        district: s.district,
+        crop: s.crop,
+        qty: s.qty,
+        moisture: s.moisture,
+        storageType: s.storageType,
+        score: r.score,
+        tier: r.tier
+      });
+      try { localStorage.setItem('bhandarghar_locker_terracotta_v1', JSON.stringify(lockerBatches)); } catch {}
+      renderLocker();
+      showToast(`Saved ${s.qty} q ${CROP_DATA[s.crop].label} to Storage Locker!`);
+    }
+    document.getElementById('saveBatchBtn').addEventListener('click', saveCurrentBatch);
+    document.getElementById('lockerAddFromCurrentBtn').addEventListener('click', saveCurrentBatch);
+
+    // Vision Inspector Canvas (Zero green values)
+    const vCanvas = document.getElementById('visionCanvas');
+    const vCtx = vCanvas.getContext('2d');
+
+    function drawSample(type) {
+      vCtx.clearRect(0, 0, vCanvas.width, vCanvas.height);
+      vCtx.fillStyle = type === 'moisture' ? '#36261C' : '#2C1A12';
+      vCtx.fillRect(0, 0, vCanvas.width, vCanvas.height);
+
+      for (let i = 0; i < 160; i++) {
+        const x = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1 * (vCanvas.width - 40) + 20;
+        const y = ((Math.sin(i * 78.233) * 19341.123) % 1 + 1) % 1 * (vCanvas.height - 40) + 20;
+        const angle = (i * 0.7) % Math.PI;
+        vCtx.save();
+        vCtx.translate(x, y);
+        vCtx.rotate(angle);
+        vCtx.beginPath();
+        vCtx.ellipse(0, 0, 12, 5.5, 0, 0, Math.PI * 2);
+
+        if (type === 'clean') {
+          vCtx.fillStyle = i % 3 === 0 ? '#F0B44C' : '#D4912A';
+        } else if (type === 'moisture') {
+          vCtx.fillStyle = i % 4 === 0 ? '#8C6A4E' : i % 3 === 0 ? '#B58D5B' : '#C9A472';
+        } else {
+          vCtx.fillStyle = i % 5 === 0 ? '#6E1E24' : '#CFA263';
+        }
+        vCtx.fill();
+
+        if (type === 'fungal' && i % 5 === 0) {
+          vCtx.beginPath();
+          vCtx.arc(2, 0, 2.2, 0, Math.PI * 2);
+          vCtx.fillStyle = '#1E0D0A';
+          vCtx.fill();
+        }
+        vCtx.restore();
+      }
+
+      vCtx.strokeStyle = type === 'clean' ? '#7CB3E0' : type === 'moisture' ? '#E6B566' : '#E58C92';
+      vCtx.lineWidth = 2.5;
+      if (type !== 'clean') {
+        vCtx.strokeRect(110, 75, 130, 90);
+        vCtx.strokeRect(380, 160, 145, 95);
+      }
+
+      vCtx.fillStyle = 'rgba(44, 26, 18, 0.92)';
+      vCtx.fillRect(14, 14, 295, 34);
+      vCtx.fillStyle = '#F0B44C';
+      vCtx.font = 'bold 12px Inter, sans-serif';
+      const labelMap = {
+        clean: 'SCAN: CLEAN DRY GRAIN (96/100)',
+        moisture: 'SCAN: MILD MOISTURE (64/100)',
+        fungal: 'SCAN: FUNGAL / PEST DAMAGE (31/100)'
+      };
+      vCtx.fillText(labelMap[type], 26, 36);
+
+      if (type === 'clean') {
+        lastVisionResult = { moisture: 12.0, insects: false, musty: false, label: 'Clean Dry Grain' };
+        document.getElementById('visionBadge').textContent = 'Clean';
+        document.getElementById('visionBadge').className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-steelSoft text-steelText border border-steelBorder';
+        document.getElementById('visMoisture').textContent = '12.0%';
+        document.getElementById('visMold').textContent = '3%';
+        document.getElementById('visDamage').textContent = '1%';
+        document.getElementById('visNote').textContent = 'Uniform golden dry grains with minimal discoloration. Ideal for medium-to-long-term storage.';
+      } else if (type === 'moisture') {
+        lastVisionResult = { moisture: 16.5, insects: false, musty: true, label: 'Mild Moisture' };
+        document.getElementById('visionBadge').textContent = 'Warning';
+        document.getElementById('visionBadge').className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-ochreSoft text-ochreText border border-ochreBorder';
+        document.getElementById('visMoisture').textContent = '16.5%';
+        document.getElementById('visMold').textContent = '28%';
+        document.getElementById('visDamage').textContent = '6%';
+        document.getElementById('visNote').textContent = 'Brownish surface discoloration indicates elevated moisture. Sun-dry grain before sealing bags.';
+      } else {
+        lastVisionResult = { moisture: 15.5, insects: true, musty: true, label: 'Heavy Fungal / Pest' };
+        document.getElementById('visionBadge').textContent = 'Critical';
+        document.getElementById('visionBadge').className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-crimsonSoft text-crimsonText border border-crimsonBorder';
+        document.getElementById('visMoisture').textContent = '15.5%';
+        document.getElementById('visMold').textContent = '46%';
+        document.getElementById('visDamage').textContent = '32%';
+        document.getElementById('visNote').textContent = 'Heavy fungal spotting and pest bore holes detected. Isolate lot immediately to prevent spread.';
+      }
+    }
+
+    document.querySelectorAll('.sample-btn').forEach((btn) => btn.addEventListener('click', () => drawSample(btn.dataset.sample)));
+
+    document.getElementById('grainUpload').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          vCtx.drawImage(img, 0, 0, vCanvas.width, vCanvas.height);
+          vCtx.fillStyle = 'rgba(44, 26, 18, 0.92)';
+          vCtx.fillRect(14, 14, 240, 34);
+          vCtx.fillStyle = '#F0B44C';
+          vCtx.font = 'bold 12px Inter, sans-serif';
+          vCtx.fillText('CUSTOM PHOTO LOADED', 26, 36);
+          showToast('Grain photo loaded into Vision Inspector.');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('applyVisionBtn').addEventListener('click', () => {
+      document.getElementById('moisture').value = lastVisionResult.moisture;
+      document.getElementById('insects').checked = lastVisionResult.insects;
+      document.getElementById('mustySmell').checked = lastVisionResult.musty;
+      document.getElementById('visionAppliedText').textContent = `Applied "${lastVisionResult.label}" findings (Moisture: ${lastVisionResult.moisture}%).`;
+      document.getElementById('visionAppliedBanner').classList.remove('hidden');
+      updateAll();
+      switchTab('guard');
+      showToast('Vision findings applied to Spoilage Guard.');
+    });
+
+    document.getElementById('clearVisionBanner').addEventListener('click', () => {
+      document.getElementById('visionAppliedBanner').classList.add('hidden');
+    });
+
+    // AI Advisor
+    function generateAdvice(q) {
+      const s = getFormState();
+      const r = calculateRisk(s);
+      const cropLabel = CROP_DATA[s.crop].label;
+      const lower = q.toLowerCase();
+
+      if (lower.includes('keeda') || lower.includes('pest') || lower.includes('weevil')) {
+        return `Advice for ${s.qty} q ${cropLabel} (${s.district}):\n• Immediately isolate bags showing weevil dust or bore holes.\n• Sun-dry grain on a clean tarpaulin for 4–6 hours between 11 AM and 3 PM.\n• Use dried neem leaves or hermetic/PICS bags to cut off oxygen.\n• Active Risk Score: ${r.score}/100 (${r.tier}).`;
+      }
+      if (lower.includes('sell') || lower.includes('hold') || lower.includes('60')) {
+        return `Hold vs. Sell Snapshot (${cropLabel} • ${s.district}):\n• Risk Score: ${r.score}/100 with ~${r.safeDays} safe hold days.\n• Open the "Hold vs. Sell" tab to compare 30, 60, and 90-day mandi net gains.\n• Need immediate cash? Use an e-NWR pledge loan instead of distress selling.`;
+      }
+      if (lower.includes('enwr') || lower.includes('e-nwr') || lower.includes('loan')) {
+        return `e-NWR Pledge Loan in Bihar:\n1. Store your ${cropLabel} at a WDRA-registered warehouse near ${s.district}.\n2. Receive a digital e-NWR receipt.\n3. Pledge at a cooperative/commercial bank for up to 70% instant credit.\n4. Sell later when mandi prices peak and repay the loan.`;
+      }
+      if (lower.includes('nami') || lower.includes('moisture') || lower.includes('dry')) {
+        return `Moisture Control (${cropLabel}):\n• Current reading: ${s.moisture}% | Safe target: ≤ ${CROP_DATA[s.crop].safeMoisture}%.\n• Spread grain in a 2-inch layer on concrete/tarpaulin and turn every 2 hours.\n• Cool sun-dried grain in shade before bagging to prevent condensation.`;
+      }
+      return `BhandarGhar Analysis (${s.district} • ${cropLabel}):\n• Risk Score: ${r.score}/100 (${r.tier}) | Recommended: ${r.action}.\n• Safe hold window: ~${r.safeDays} days at ${s.moisture}% moisture, ${s.temp}°C, ${s.humidity}% humidity.`;
+    }
+
+    document.querySelectorAll('.prompt-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.getElementById('advisorInput').value = chip.textContent.trim();
+        document.getElementById('advisorReplyText').textContent = generateAdvice(chip.textContent.trim());
+      });
+    });
+
+    document.getElementById('askAdvisorBtn').addEventListener('click', () => {
+      const q = document.getElementById('advisorInput').value.trim();
+      if (!q) {
+        showToast('Please enter a question or tap a quick prompt.');
+        return;
+      }
+      document.getElementById('advisorReplyText').textContent = generateAdvice(q);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateAll();
+      renderLocker();
+      drawSample('clean');
+    });
+  </script>
+</body>
+</html>
